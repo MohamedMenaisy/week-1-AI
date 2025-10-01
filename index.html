@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Mini E-Learning Platform</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background-color: #f7f7f7;
+      color: #333;
+    }
+
+    header {
+      background-color: #4A90E2;
+      color: white;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    main {
+      padding: 2rem;
+      max-width: 800px;
+      margin: auto;
+    }
+
+    .course-list, .lesson-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .course-card {
+      background: white;
+      border: 1px solid #ddd;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .course-card:hover {
+      background: #f0f8ff;
+    }
+
+    .button {
+      background-color: #4A90E2;
+      color: white;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-top: 1rem;
+      transition: background-color 0.3s;
+    }
+
+    .button:hover {
+      background-color: #357ABD;
+    }
+
+    .back-button {
+      margin-top: 2rem;
+      display: inline-block;
+      color: #4A90E2;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .progress {
+      margin-top: 0.5rem;
+      font-weight: bold;
+    }
+
+    .completed {
+      color: green;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Mini E-Learning Platform</h1>
+  </header>
+
+  <main>
+    <div id="homePage">
+      <h2>Available Courses</h2>
+      <ul class="course-list" id="courseList"></ul>
+    </div>
+
+    <div id="coursePage" style="display: none;">
+      <h2 id="courseTitle"></h2>
+      <ul class="lesson-list" id="lessonList"></ul>
+      <div class="progress" id="progressStatus"></div>
+      <button class="button" id="completeButton">Mark as Completed</button>
+      <div class="back-button" onclick="showHome()">← Back to Courses</div>
+    </div>
+  </main>
+
+  <script>
+    // Course data
+    const courses = [
+      {
+        id: 1,
+        title: "HTML Basics",
+        lessons: ["Introduction to HTML", "Elements and Tags", "Forms and Inputs"],
+        completed: false
+      },
+      {
+        id: 2,
+        title: "CSS Fundamentals",
+        lessons: ["Selectors and Properties", "Box Model", "Flexbox Basics"],
+        completed: false
+      },
+      {
+        id: 3,
+        title: "JavaScript Essentials",
+        lessons: ["Variables and Types", "Functions", "DOM Manipulation"],
+        completed: false
+      }
+    ];
+
+    const courseListEl = document.getElementById("courseList");
+    const homePage = document.getElementById("homePage");
+    const coursePage = document.getElementById("coursePage");
+    const courseTitle = document.getElementById("courseTitle");
+    const lessonList = document.getElementById("lessonList");
+    const progressStatus = document.getElementById("progressStatus");
+    const completeButton = document.getElementById("completeButton");
+
+    let currentCourse = null;
+
+    // Load home page
+    function loadCourses() {
+      courseListEl.innerHTML = "";
+      courses.forEach(course => {
+        const li = document.createElement("li");
+        li.className = "course-card";
+        li.innerHTML = `
+          <strong>${course.title}</strong><br>
+          ${course.lessons.length} lessons<br>
+          <span class="${course.completed ? 'completed' : ''}">
+            ${course.completed ? 'Completed' : 'In Progress'}
+          </span>
+        `;
+        li.onclick = () => showCourse(course.id);
+        courseListEl.appendChild(li);
+      });
+    }
+
+    // Show course detail
+    function showCourse(courseId) {
+      currentCourse = courses.find(c => c.id === courseId);
+      if (!currentCourse) return;
+
+      courseTitle.textContent = currentCourse.title;
+      lessonList.innerHTML = "";
+      currentCourse.lessons.forEach(lesson => {
+        const li = document.createElement("li");
+        li.textContent = lesson;
+        lessonList.appendChild(li);
+      });
+
+      updateProgress();
+      homePage.style.display = "none";
+      coursePage.style.display = "block";
+    }
+
+    // Show home
+    function showHome() {
+      homePage.style.display = "block";
+      coursePage.style.display = "none";
+      loadCourses();
+    }
+
+    // Update progress display
+    function updateProgress() {
+      if (currentCourse.completed) {
+        progressStatus.textContent = "Status: Completed ✔️";
+        progressStatus.classList.add("completed");
+        completeButton.disabled = true;
+        completeButton.textContent = "Already Completed";
+      } else {
+        progressStatus.textContent = "Status: In Progress";
+        progressStatus.classList.remove("completed");
+        completeButton.disabled = false;
+        completeButton.textContent = "Mark as Completed";
+      }
+    }
+
+    // Mark course as completed
+    completeButton.addEventListener("click", () => {
+      if (currentCourse) {
+        currentCourse.completed = true;
+        updateProgress();
+      }
+    });
+
+    // Initialize
+    loadCourses();
+  </script>
+</body>
+</html>
